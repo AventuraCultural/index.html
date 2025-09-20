@@ -1,0 +1,1678 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Aventura Cultural - Trivia por País</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: sans-serif; background: #f7fafc; margin: 0; padding: 0;}
+    .container { max-width: 920px; margin: 40px auto; padding: 16px;}
+    h1 { text-align: center; margin-bottom: 16px; font-size: 2.1rem;}
+    .banderas-mini {
+      display:flex;justify-content:center;gap:13px;margin-bottom:24px;flex-wrap:wrap;
+    }
+    .banderas-mini span {
+      font-size:2rem;transition:transform 0.13s;cursor:default;
+    }
+    .banderas-mini span:hover {
+      transform:scale(1.18);
+    }
+    .start-menu {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 65vh;
+    }
+    .start-welcome {
+      font-size:1.4rem; margin-bottom:8px; margin-top:0; text-align:center;
+    }
+    .start-btn, .score-btn, .practice-btn {
+      font-size: 1.3rem; font-weight: bold;
+      border: none; border-radius: 12px; padding: 18px 46px; cursor: pointer;
+      box-shadow: 0 6px 24px #0002; transition: background .15s, transform .15s;
+      margin-top: 18px;
+      display: block;
+      width: 250px;
+      max-width: 90vw;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .start-btn {
+      background: #4f46e5; color: #fff;
+    }
+    .start-btn:hover { background: #3730a3; transform:scale(1.04);}
+    .score-btn {
+      background: #ef4444; color: #fff;
+    }
+    .score-btn:hover { background: #b91c1c; transform:scale(1.04);}
+    .practice-btn {
+      background: #10b981; color: #fff;
+    }
+    .practice-btn:hover { background: #047857; transform:scale(1.04);}
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 26px;
+    }
+    @media (max-width: 700px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #fff; border-radius: 14px; box-shadow: 0 4px 14px #0001;
+      padding: 24px 10px 14px 10px; text-align: center; cursor: pointer;
+      transition: transform 0.15s; border: 2px solid #f3f4f6;
+    }
+    .card:hover { transform: translateY(-6px) scale(1.04); box-shadow: 0 8px 24px #4f46e555; background: #f0f8ff; border-color: #4f46e5;}
+    .flag-img {
+      width: 54px; height: 38px; margin-bottom: 10px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px #0002;
+      display: block; margin-left: auto; margin-right: auto;
+    }
+    .card-title { font-size: 18px; font-weight: bold; color: #444; margin-bottom: 6px;}
+    .card-desc { font-size: 14px; color: #666; margin-bottom: 0;}
+    .volver-btn {
+      margin: 34px auto 0 auto; display: block; background: #1e293b; color: #fff; border: none;
+      border-radius: 8px; padding: 13px 36px; font-size: 1.08rem; cursor: pointer; transition: background .15s;
+      max-width: 220px;
+    }
+    .volver-btn:hover { background: #334155;}
+    .footer { text-align: center; color: #aaa; font-size: 14px; margin-top: 30px;}
+    .trivia-section {
+      display: none; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px #0001;
+      padding: 28px 14px 18px 14px; margin-top: 30px; margin-bottom: 18px; max-width: 700px;
+      margin-left: auto; margin-right: auto; animation: fadeIn 0.3s;
+    }
+    .trivia-section.active { display: block; }
+    .trivia-section h2 { text-align: center;}
+    .question-title { font-weight: bold; margin-bottom: 8px; font-size: 1.1rem;}
+    .options { display: flex; flex-direction: column; gap: 13px; margin: 18px 0;}
+    .option-btn {
+      background: #f8fafc; border: 2px solid #e5e7eb; border-radius: 10px;
+      padding: 12px; font-size: 1rem; cursor: pointer; text-align: left; transition: background .12s, border .12s;
+    }
+    .option-btn:hover { background: #dbeafe; border-color: #4f46e5;}
+    .option-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46;}
+    .option-btn.incorrect { background: #fee2e2; border-color: #ef4444; color: #991b1b;}
+    .trivia-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;}
+    .timer { font-size: 1.1rem; color: #4f46e5; font-weight: bold;}
+    .score { font-size: 1.1rem; color: #059669;}
+    .back-btn, .restart-btn {
+      margin: 18px auto 0 auto; display: block; background: #4f46e5; color: #fff; border: none;
+      border-radius: 8px; padding: 10px 18px; font-size: 1rem; cursor: pointer; transition: background .15s;
+    }
+    .back-btn:hover, .restart-btn:hover { background: #3730a3;}
+    .feedback { font-size: 1.04rem; font-weight: bold; margin: 10px 0; min-height: 24px;}
+    #loginScreen {
+      max-width:400px;margin:60px auto 0 auto;padding:32px 24px;background:#fff;border-radius:16px;
+      box-shadow:0 8px 32px #0002;
+      display: block;
+    }
+    #loginScreen input {
+      width: 100%; padding: 10px; margin-bottom: 10px; font-size: 1.08rem; border-radius: 8px; border:1px solid #ccc;
+    }
+    #loginScreen button {
+      width:100%;padding:12px;font-size:1.1rem;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;
+    }
+    #loginScreen button:hover { background: #3730a3; }
+    #loginError { color:#ef4444;text-align:center;margin-top:12px; }
+    @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Aventura Cultural 🌍</h1>
+    <div id="loginScreen">
+      <h2 style="text-align:center;">¡Bienvenido a la Trivia!</h2>
+      <div style="margin-bottom:18px;text-align:center;">Ingresa tu nombre y apellido para comenzar:</div>
+      <input id="nombreInput" type="text" placeholder="Nombre">
+      <input id="apellidoInput" type="text" placeholder="Apellido">
+      <button onclick="loginUser()">Entrar</button>
+      <div id="loginError"></div>
+    </div>
+    <div class="banderas-mini">
+      <span title="República Dominicana">🇩🇴</span>
+      <span title="Estados Unidos">🇺🇸</span>
+      <span title="China">🇨🇳</span>
+      <span title="Japón">🇯🇵</span>
+      <span title="Italia">🇮🇹</span>
+      <span title="Colombia">🇨🇴</span>
+      <span title="Nicaragua">🇳🇮</span>
+      <span title="México">🇲🇽</span>
+      <span title="Puerto Rico">🇵🇷</span>
+      <span title="Perú">🇵🇪</span>
+      <span title="Brasil">🇧🇷</span>
+      <span title="Panamá">🇵🇦</span>
+      <span title="Guatemala">🇬🇹</span>
+      <span title="Honduras">🇭🇳</span>
+      <span title="Chile">🇨🇱</span>
+      <span title="El Salvador">🇸🇻</span>
+    </div>
+    <div class="start-menu" id="startMenu" style="display:none;">
+      <div class="start-welcome" style="margin-bottom:4px;">¡Bienvenido! Pon a prueba tus conocimientos sobre países del mundo.</div>
+      <button class="start-btn" onclick="showMenu()">EMPEZAR AVENTURA</button>
+      <button class="score-btn" onclick="showScoreboard()">PUNTUACIÓN</button>
+      <button class="practice-btn" onclick="startPractice()">PRÁCTICA</button>
+    </div>
+    <div id="menuContainer" style="display:none;">
+      <div class="menu-grid" id="menu"></div>
+      <button class="volver-btn" onclick="volverInicio()">Regresar</button>
+    </div>
+    <div id="triviaPanel"></div>
+    <div class="footer">Creado Por: Cristopher Bello</div>
+    <div id="scoreboardModal" style="display:none;"></div>
+  </div>
+  <script>
+// --- ARRAY DE PAISES Y PREGUNTAS ---
+const countries = [
+  {
+    name: "República Dominicana",
+    flag: "🇩🇴",
+    desc: "La isla caribeña de la bachata y el merengue.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de República Dominicana?",
+        opts: ["Santo Domingo", "Santiago", "La Vega", "Puerto Plata"],
+        a: 0
+      },
+      {
+    q: "¿Cuál es el símbolo nacional de República Dominicana?",
+    opts: ["El himno nacional", "La bandera", "El escudo", "El merengue"],
+    a: 1
+  },
+  {
+    q: "¿Cuál es el plato típico dominicano?",
+    opts: ["Sancocho", "Paella", "Tacos", "Ceviche"],
+    a: 0
+  },
+  {
+    q: "¿Qué famoso beisbolista dominicano ha jugado en Grandes Ligas?",
+    opts: ["David Ortiz", "Lionel Messi", "Cristiano Ronaldo", "Michael Jordan"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es la montaña más alta de República Dominicana?",
+    opts: ["Pico Duarte", "La Pelona", "Pico Espejo", "El Morro"],
+    a: 0
+  },
+  {
+    q: "¿Qué festividad es muy popular en República Dominicana?",
+    opts: ["Carnaval", "Halloween", "Día de Acción de Gracias", "Oktoberfest"],
+    a: 0
+  },
+  {
+    q: "¿Qué baile es tradicional en República Dominicana?",
+    opts: ["Merengue", "Salsa", "Tango", "Flamenco"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un parque nacional famoso en República Dominicana?",
+    opts: ["Parque Nacional Los Haitises", "Yosemite", "Banff", "Kruger"],
+    a: 0
+  },
+  {
+    q: "¿Qué río es el más largo de República Dominicana?",
+    opts: ["Yaque del Norte", "Amazonas", "Nilo", "Misisipi"],
+    a: 0
+  },
+  {
+    q: "¿Qué deporte es muy popular en República Dominicana?",
+    opts: ["Béisbol", "Fútbol", "Baloncesto", "Tenis"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es una bebida típica de República Dominicana?",
+    opts: ["Mamajuana", "Tequila", "Sake", "Cerveza Guinness"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es conocida como 'La Perla del Sur'?",
+    opts: ["Baní", "Santo Domingo", "Santiago", "Puerto Plata"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es el baile tradicional de República Dominicana?",
+        opts: ["Merengue", "Tango", "Samba", "Cueca"],
+        a: 0
+      },
+      {
+        q: "¿Con qué país comparte isla República Dominicana?",
+        opts: ["Haití", "Cuba", "Puerto Rico", "Jamaica"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Estados Unidos",
+    flag: "🇺🇸",
+    desc: "El país de las oportunidades y la Estatua de la Libertad.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Estados Unidos?",
+        opts: ["Washington D.C.", "Nueva York", "Los Ángeles", "Chicago"],
+        a: 0
+      },
+      {
+        q: "¿Cuál es la moneda de Estados Unidos?",
+        opts: ["Dólar estadounidense", "Euro", "Peso", "Libra"],
+        a: 0
+      },
+      {
+    q: "¿Qué símbolo representa a Estados Unidos?",
+    opts: ["El águila calva", "El oso", "El león", "El águila real"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un plato típico estadounidense?",
+    opts: ["Hamburguesa", "Sushi", "Paella", "Tacos"],
+    a: 0
+  },
+  {
+    q: "¿Quién fue el primer presidente de Estados Unidos?",
+    opts: ["Abraham Lincoln", "George Washington", "Thomas Jefferson", "John Adams"],
+    a: 1
+  },
+  {
+    q: "¿Cuál es la montaña más alta de Estados Unidos?",
+    opts: ["Monte Denali", "Monte Whitney", "Monte Rushmore", "Monte Elbert"],
+    a: 0
+  },
+  {
+    q: "¿Qué festividad se celebra el 4 de julio?",
+    opts: ["Día de la Independencia", "Halloween", "Acción de Gracias", "Navidad"],
+    a: 0
+  },
+  {
+    q: "¿Qué baile es tradicional de Estados Unidos?",
+    opts: ["Square dance", "Samba", "Tango", "Flamenco"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un parque nacional famoso en Estados Unidos?",
+    opts: ["Parque Nacional Yellowstone", "Parque Nacional Banff", "Parque Nacional Kruger", "Parque Nacional Los Haitises"],
+    a: 0
+  },
+  {
+    q: "¿Qué río es el más largo de Estados Unidos?",
+    opts: ["Misisipi", "Nilo", "Amazonas", "Yangtsé"],
+    a: 0
+  },
+  {
+    q: "¿Qué deporte es muy popular en Estados Unidos?",
+    opts: ["Fútbol americano", "Críquet", "Rugby", "Hockey sobre césped"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es una bebida popular en Estados Unidos?",
+    opts: ["Coca-Cola", "Sake", "Tequila", "Mate"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es conocida como 'La Gran Manzana'?",
+    opts: ["Los Ángeles", "Nueva York", "Chicago", "Miami"],
+    a: 1
+  },
+      {
+        q: "¿Quién fue el primer presidente de Estados Unidos?",
+        opts: ["George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "China",
+    flag: "🇨🇳",
+    desc: "El país más poblado del mundo y cuna de la Muralla China.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de China?",
+        opts: ["Pekín (Beijing)", "Shanghái", "Hong Kong", "Guangzhou"],
+        a: 0
+      },
+      {
+    q: "¿Qué río es el más largo de China?",
+    opts: ["Yangtsé", "Huang He", "Misisipi", "Amur"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es una comida típica china?",
+    opts: ["Dim sum", "Pizza", "Tacos", "Hamburguesa"],
+    a: 0
+  },
+  {
+    q: "¿Qué muralla famosa se encuentra en China?",
+    opts: ["Gran Muralla China", "Muralla de Adriano", "Muro de Berlín", "Muralla Romana"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es conocida por su Bund y rascacielos modernos?",
+    opts: ["Shanghái", "Beijing", "Xi’an", "Chengdu"],
+    a: 0
+  },
+  {
+    q: "¿Qué festividad importante se celebra con linternas?",
+    opts: ["Festival de la Primavera", "Navidad", "Día de la Independencia", "Halloween"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un animal símbolo de China?",
+    opts: ["Panda gigante", "Tigre de Bengala", "Águila calva", "Canguro"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un instrumento musical tradicional chino?",
+    opts: ["Erhu", "Guitarra", "Piano", "Violín"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es la montaña más alta de China?",
+    opts: ["Monte Everest", "Monte Fuji", "Monte Kilimanjaro", "Monte Denali"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es famosa por su Ejército de Terracota?",
+    opts: ["Xi’an", "Beijing", "Shanghái", "Guangzhou"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un té famoso de China?",
+    opts: ["Té verde", "Té negro inglés", "Mate", "Café"],
+    a: 0
+  },
+  {
+    q: "¿Qué río se llama 'Río Amarillo'?",
+    opts: ["Huang He", "Yangtsé", "Misisipi", "Ganges"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es el idioma oficial de China?",
+        opts: ["Mandarín", "Cantonés", "Inglés", "Japonés"],
+        a: 0
+      },
+      {
+        q: "¿Cómo se llama la muralla más famosa de China?",
+        opts: ["La Gran Muralla China", "Muralla de Pekín", "Muralla Oriental", "Muralla de Jade"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Japón",
+    flag: "🇯🇵",
+    desc: "La tierra del sol naciente y los samuráis.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Japón?",
+        opts: ["Tokio", "Kioto", "Osaka", "Hiroshima"],
+        a: 0
+      },
+      {
+    q: "¿Cuál es un plato típico japonés?",
+    opts: ["Sushi", "Pizza", "Tacos", "Paella"],
+    a: 0
+  },
+  {
+    q: "¿Qué montaña es famosa en Japón?",
+    opts: ["Monte Fuji", "Monte Everest", "Monte Denali", "Monte Kilimanjaro"],
+    a: 0
+  },
+  {
+    q: "¿Qué festividad japonesa es conocida por ver flores de cerezo?",
+    opts: ["Hanami", "Carnaval", "Día de la Independencia", "Navidad"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un deporte tradicional japonés?",
+    opts: ["Sumo", "Fútbol", "Baloncesto", "Béisbol"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es famosa por sus templos y cultura histórica?",
+    opts: ["Kioto", "Tokio", "Osaka", "Nagasaki"],
+    a: 0
+  },
+  {
+    q: "¿Qué arte marcial es originario de Japón?",
+    opts: ["Judo", "Karate", "Taekwondo", "Kung Fu"],
+    a: 0
+  },
+  {
+    q: "¿Qué isla es la más grande de Japón?",
+    opts: ["Honshu", "Hokkaido", "Shikoku", "Kyushu"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida tradicional se consume en ceremonias japonesas?",
+    opts: ["Té verde", "Café", "Cerveza", "Mate"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad fue destruida por una bomba atómica en 1945?",
+    opts: ["Hiroshima", "Tokio", "Nagasaki", "Osaka"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un símbolo cultural de Japón?",
+    opts: ["Geisha", "Samba", "Mariachi", "Merengue"],
+    a: 0
+  },
+  {
+    q: "¿Qué tren japonés es famoso por su alta velocidad?",
+    opts: ["Shinkansen", "TGV", "Eurostar", "Maglev China"],
+    a: 0
+  },
+      {
+        q: "¿Qué flor es el símbolo nacional de Japón?",
+        opts: ["Sakura (flor de cerezo)", "Rosa", "Lirio", "Orquídea"],
+        a: 0
+      },
+      {
+        q: "¿Cuál es la moneda de Japón?",
+        opts: ["Yen", "Won", "Dólar", "Euro"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Italia",
+    flag: "🇮🇹",
+    desc: "Famosa por su comida, arte y el Coliseo.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Italia?",
+        opts: ["Roma", "Milán", "Venecia", "Florencia"],
+        a: 0
+      },
+      {
+    q: "¿Qué plato típico es originario de Italia?",
+    opts: ["Pizza", "Tacos", "Sushi", "Paella"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad italiana es famosa por sus canales?",
+    opts: ["Venecia", "Nápoles", "Turín", "Bolonia"],
+    a: 0
+  },
+  {
+    q: "¿Qué antigua civilización se desarrolló en Italia?",
+    opts: ["Romanos", "Egipcios", "Griegos", "Mayas"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es la montaña más alta de Italia?",
+    opts: ["Monte Bianco", "Monte Etna", "Monte Rosa", "Monte Vesubio"],
+    a: 0
+  },
+  {
+    q: "¿Qué famoso volcán se encuentra cerca de Nápoles?",
+    opts: ["Vesubio", "Etna", "Popocatépetl", "Krakatoa"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad italiana alberga al Coliseo?",
+    opts: ["Roma", "Milán", "Génova", "Florencia"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es una bebida tradicional de Italia?",
+    opts: ["Vino", "Sake", "Tequila", "Whisky"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad italiana es conocida como la capital de la moda?",
+    opts: ["Milán", "Roma", "Venecia", "Pisa"],
+    a: 0
+  },
+  {
+    q: "¿En qué ciudad está la Torre Inclinada?",
+    opts: ["Pisa", "Roma", "Florencia", "Turín"],
+    a: 0
+  },
+  {
+    q: "¿Qué isla italiana es la más grande del Mediterráneo?",
+    opts: ["Sicilia", "Cerdeña", "Capri", "Elba"],
+    a: 0
+  },
+  {
+    q: "¿Qué artista pintó la Capilla Sixtina en el Vaticano?",
+    opts: ["Miguel Ángel", "Leonardo da Vinci", "Rafael", "Donatello"],
+    a: 0
+  },
+      {
+        q: "¿Qué comida es originaria de Italia?",
+        opts: ["Pizza", "Tacos", "Sushi", "Hamburguesa"],
+        a: 0
+      },
+      {
+        q: "¿En qué ciudad se encuentra la Torre de Pisa?",
+        opts: ["Pisa", "Roma", "Napoli", "Turín"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Colombia",
+    flag: "🇨🇴",
+    desc: "Tierra de café, flores y la cumbia.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Colombia?",
+        opts: ["Bogotá", "Medellín", "Cali", "Cartagena"],
+        a: 0
+      },
+      {
+    q: "¿Qué escritor colombiano ganó el Premio Nobel de Literatura?",
+    opts: ["Gabriel García Márquez", "Pablo Neruda", "Mario Vargas Llosa", "Octavio Paz"],
+    a: 0
+  },
+  {
+    q: "¿Qué plato típico colombiano combina arroz, huevo, carne y plátano?",
+    opts: ["Bandeja paisa", "Tacos", "Paella", "Arepa"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es conocida como la 'Ciudad de la eterna primavera'?",
+    opts: ["Medellín", "Bogotá", "Cali", "Barranquilla"],
+    a: 0
+  },
+  {
+    q: "¿Qué baile es muy tradicional en Colombia?",
+    opts: ["Cumbia", "Tango", "Salsa", "Flamenco"],
+    a: 0
+  },
+  {
+    q: "¿Qué artista colombiano es famoso por sus esculturas y pinturas de figuras voluminosas?",
+    opts: ["Fernando Botero", "Diego Rivera", "Joan Miró", "Picasso"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad colombiana celebra un famoso carnaval declarado Patrimonio de la Humanidad?",
+    opts: ["Barranquilla", "Bogotá", "Cali", "Medellín"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es el pico más alto de Colombia?",
+    opts: ["Pico Cristóbal Colón", "Nevado del Ruiz", "Sierra Nevada de Santa Marta", "Pico Bolívar"],
+    a: 0
+  },
+  {
+    q: "¿Qué mar baña la costa norte de Colombia?",
+    opts: ["Mar Caribe", "Océano Pacífico", "Mar Mediterráneo", "Mar Rojo"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida es muy popular en Colombia?",
+    opts: ["Café", "Tequila", "Sake", "Mate"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es conocida por la feria de las flores?",
+    opts: ["Medellín", "Cali", "Cartagena", "Pereira"],
+    a: 0
+  },
+  {
+    q: "¿Qué figura aparece en el escudo de Colombia?",
+    opts: ["El cóndor", "El águila", "El león", "El caballo"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es el baile tradicional de Colombia?",
+        opts: ["Cumbia", "Tango", "Samba", "Reggaetón"],
+        a: 0
+      },
+      {
+        q: "¿Qué famoso café se cultiva en Colombia?",
+        opts: ["Café colombiano", "Café turco", "Café brasileño", "Café vietnamita"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Nicaragua",
+    flag: "🇳🇮",
+    desc: "El país de los lagos y volcanes.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Nicaragua?",
+        opts: ["Managua", "León", "Granada", "Masaya"],
+        a: 0
+      },
+      {
+    q: "¿Cuál es el lago más grande de Nicaragua?",
+    opts: ["Lago Cocibolca", "Lago Xolotlán", "Lago Titicaca", "Lago Gatún"],
+    a: 0
+  },
+  {
+    q: "¿Qué poeta nicaragüense es conocido como el 'Príncipe de las letras castellanas'?",
+    opts: ["Rubén Darío", "Pablo Neruda", "Gabriel García Márquez", "Octavio Paz"],
+    a: 0
+  },
+  {
+    q: "¿Qué volcán es uno de los más activos de Nicaragua?",
+    opts: ["Masaya", "Mombacho", "Concepción", "Momotombo"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad colonial nicaragüense es famosa por su arquitectura?",
+    opts: ["Granada", "Managua", "León", "Bluefields"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es el plato típico nicaragüense hecho de arroz y frijoles?",
+    opts: ["Gallo pinto", "Arepa", "Tamal", "Bandeja paisa"],
+    a: 0
+  },
+  {
+    q: "¿Qué océanos bañan las costas de Nicaragua?",
+    opts: ["Atlántico y Pacífico", "Pacífico y Mediterráneo", "Atlántico y Índico", "Ártico y Pacífico"],
+    a: 0
+  },
+  {
+    q: "¿Qué animal aparece en el escudo de Nicaragua?",
+    opts: ["Un gorro frigio", "Un cóndor", "Un jaguar", "Un león"],
+    a: 0
+  },
+  {
+    q: "¿Qué fiesta popular se celebra en honor a Santo Domingo en Managua?",
+    opts: ["Las fiestas de Santo Domingo de Guzmán", "Carnaval", "Semana Santa", "Día de la Independencia"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida típica nicaragüense se prepara con maíz y cacao?",
+    opts: ["Pinolillo", "Chicha", "Mate", "Atol"],
+    a: 0
+  },
+  {
+    q: "¿Qué islas turísticas están en el mar Caribe nicaragüense?",
+    opts: ["Corn Islands", "Galápagos", "Islas Caimán", "San Andrés"],
+    a: 0
+  },
+  {
+    q: "¿En qué año se declaró la independencia de Nicaragua?",
+    opts: ["1821", "1810", "1830", "1844"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es el lago más grande de Nicaragua?",
+        opts: ["Lago Cocibolca", "Lago Xolotlán", "Lago Apanás", "Lago Asososca"],
+        a: 0
+      },
+      {
+        q: "¿Qué volcán es famoso por su lago de lava en Nicaragua?",
+        opts: ["Volcán Masaya", "Volcán Momotombo", "Volcán Concepción", "Volcán San Cristóbal"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "México",
+    flag: "🇲🇽",
+    desc: "Famoso por sus mariachis, tacos y pirámides.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de México?",
+        opts: ["Ciudad de México", "Guadalajara", "Monterrey", "Cancún"],
+        a: 0
+      },
+      {
+    q: "¿Qué civilización construyó las pirámides de Teotihuacán?",
+    opts: ["Teotihuacanos", "Mayas", "Aztecas", "Incas"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es el plato típico más conocido de México?",
+    opts: ["Tacos", "Sushi", "Pizza", "Paella"],
+    a: 0
+  },
+  {
+    q: "¿Qué festividad mexicana fue declarada Patrimonio de la Humanidad?",
+    opts: ["Día de los Muertos", "Navidad", "Semana Santa", "Carnaval"],
+    a: 0
+  },
+  {
+    q: "¿Qué volcán se encuentra cerca de Puebla?",
+    opts: ["Popocatépetl", "Etna", "Vesubio", "Nevado del Ruiz"],
+    a: 0
+  },
+  {
+    q: "¿Qué artista mexicana es reconocida mundialmente por su obra y estilo único?",
+    opts: ["Frida Kahlo", "Remedios Varo", "Leonora Carrington", "Tina Modotti"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es el deporte más popular en México?",
+    opts: ["Fútbol", "Béisbol", "Baloncesto", "Tenis"],
+    a: 0
+  },
+  {
+    q: "¿Qué península mexicana alberga a Cancún?",
+    opts: ["Yucatán", "Baja California", "Florida", "Sinaloa"],
+    a: 0
+  },
+  {
+    q: "¿Qué lago es famoso por el ajolote mexicano?",
+    opts: ["Xochimilco", "Texcoco", "Chapala", "Pátzcuaro"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida tradicional se produce del agave?",
+    opts: ["Tequila", "Ron", "Whisky", "Vodka"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad mexicana es conocida como la 'Perla Tapatía'?",
+    opts: ["Guadalajara", "Monterrey", "Mérida", "Oaxaca"],
+    a: 0
+  },
+  {
+    q: "¿En qué año inició la Independencia de México?",
+    opts: ["1810", "1821", "1808", "1847"],
+    a: 0
+  },
+      {
+        q: "¿Qué civilización construyó Chichén Itzá?",
+        opts: ["Maya", "Azteca", "Inca", "Olmeca"],
+        a: 0
+      },
+      {
+        q: "¿Qué día festivo se celebra el 5 de mayo en México?",
+        opts: ["Batalla de Puebla", "Día de Muertos", "Independencia", "Navidad"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Puerto Rico",
+    flag: "🇵🇷",
+    desc: "Isla tropical con playas y ritmo caribeño.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Puerto Rico?",
+        opts: ["San Juan", "Ponce", "Mayagüez", "Caguas"],
+        a: 0
+      },
+      {
+    q: "¿Cuál es el plato típico puertorriqueño que mezcla arroz, gandules y cerdo?",
+    opts: ["Arroz con gandules", "Mofongo", "Asopao", "Pastelón"],
+    a: 0
+  },
+  {
+    q: "¿Qué famoso músico puertorriqueño es conocido como 'El Rey de la Salsa'?",
+    opts: ["Héctor Lavoe", "Marc Anthony", "Rubén Blades", "Bad Bunny"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida típica de Puerto Rico se prepara con ron, crema de coco y piña?",
+    opts: ["Piña colada", "Margarita", "Mojito", "Caipiriña"],
+    a: 0
+  },
+  {
+    q: "¿Qué bosque tropical famoso está en Puerto Rico?",
+    opts: ["El Yunque", "Amazonas", "Bosque de Chapultepec", "Kruger"],
+    a: 0
+  },
+  {
+    q: "¿Qué animal aparece en el escudo de Puerto Rico?",
+    opts: ["Cordero", "Águila", "León", "Caballo"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad puertorriqueña es conocida como 'La Perla del Sur'?",
+    opts: ["Ponce", "San Juan", "Mayagüez", "Carolina"],
+    a: 0
+  },
+  {
+    q: "¿Qué deporte es muy popular en Puerto Rico?",
+    opts: ["Béisbol", "Críquet", "Hockey", "Rugby"],
+    a: 0
+  },
+  {
+    q: "¿Qué cantante puertorriqueño es conocido mundialmente como 'El Conejo Malo'?",
+    opts: ["Bad Bunny", "Daddy Yankee", "Ozuna", "Don Omar"],
+    a: 0
+  },
+  {
+    q: "¿Qué festividad puertorriqueña se celebra en enero en honor a San Sebastián?",
+    opts: ["Fiestas de la Calle San Sebastián", "Día de Reyes", "Semana Santa", "Día de la Constitución"],
+    a: 0
+  },
+  {
+    q: "¿Qué isla puertorriqueña es famosa por sus playas y bahía bioluminiscente?",
+    opts: ["Vieques", "Culebra", "Mona", "Desecheo"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es la moneda oficial de Puerto Rico?",
+        opts: ["Dólar estadounidense", "Peso", "Euro", "Bolívar"],
+        a: 0
+      },
+      {
+        q: "¿Quién fue la primera Miss Universo puertorriqueña?",
+        opts: ["Marisol Malaret", "Dayanara Torres", "Denise Quiñones", "Zuleyka Rivera"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Perú",
+    flag: "🇵🇪",
+    desc: "Cuna del Imperio Inca y Machu Picchu.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Perú?",
+        opts: ["Lima", "Cusco", "Arequipa", "Trujillo"],
+        a: 0
+      },
+      {
+    q: "¿Qué antigua civilización construyó Machu Picchu?",
+    opts: ["Inca", "Azteca", "Maya", "Olmeca"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es el plato típico más famoso de Perú?",
+    opts: ["Ceviche", "Paella", "Tacos", "Hamburguesa"],
+    a: 0
+  },
+  {
+    q: "¿Qué ave aparece en el escudo de Perú?",
+    opts: ["Cóndor", "Águila", "Llama", "Gallina"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad fue la capital del Imperio Inca?",
+    opts: ["Cusco", "Lima", "Arequipa", "Puno"],
+    a: 0
+  },
+  {
+    q: "¿Qué lago comparten Perú y Bolivia?",
+    opts: ["Titicaca", "Maracaibo", "Xolotlán", "Atitlán"],
+    a: 0
+  },
+  {
+    q: "¿Qué danza típica peruana es Patrimonio Cultural de la Humanidad?",
+    opts: ["Marinera", "Salsa", "Tango", "Cueca"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida peruana se prepara con pisco, limón y clara de huevo?",
+    opts: ["Pisco Sour", "Tequila Sunrise", "Mojito", "Caipiriña"],
+    a: 0
+  },
+  {
+    q: "¿Qué animal es un símbolo importante en los Andes peruanos?",
+    opts: ["Llama", "Caballo", "Búfalo", "Camello"],
+    a: 0
+  },
+  {
+    q: "¿Qué desierto peruano guarda las misteriosas Líneas de Nazca?",
+    opts: ["Desierto de Nazca", "Desierto del Sahara", "Desierto de Atacama", "Desierto de Gobi"],
+    a: 0
+  },
+  {
+    q: "¿Qué moneda se utiliza en Perú?",
+    opts: ["Sol", "Peso", "Dólar", "Guaraní"],
+    a: 0
+  },
+  {
+    q: "¿Qué famoso sitio arqueológico está cerca de Cusco?",
+    opts: ["Sacsayhuamán", "Teotihuacán", "Chichén Itzá", "Tiahuanaco"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es el plato típico de Perú?",
+        opts: ["Ceviche", "Tacos", "Feijoada", "Paella"],
+        a: 0
+      },
+      {
+        q: "¿Qué antigua ciudadela se encuentra en Perú?",
+        opts: ["Machu Picchu", "Teotihuacán", "Petra", "Angkor Wat"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Brasil",
+    flag: "🇧🇷",
+    desc: "Famoso por el carnaval y el fútbol.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Brasil?",
+        opts: ["Brasilia", "Río de Janeiro", "São Paulo", "Salvador"],
+        a: 0
+      },
+      {
+    q: "¿Qué idioma se habla oficialmente en Brasil?",
+    opts: ["Portugués", "Español", "Inglés", "Francés"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad brasileña es famosa por su carnaval?",
+    opts: ["Río de Janeiro", "Brasilia", "São Paulo", "Fortaleza"],
+    a: 0
+  },
+  {
+    q: "¿Qué río atraviesa gran parte de Brasil?",
+    opts: ["Amazonas", "Nilo", "Orinoco", "Misisipi"],
+    a: 0
+  },
+  {
+    q: "¿Qué baile tradicional es originario de Brasil?",
+    opts: ["Samba", "Tango", "Cumbia", "Merengue"],
+    a: 0
+  },
+  {
+    q: "¿Qué montaña icónica de Río de Janeiro tiene un Cristo en la cima?",
+    opts: ["Corcovado", "Pan de Azúcar", "Pão de Queijo", "Tijuca"],
+    a: 0
+  },
+  {
+    q: "¿Qué deporte es el más popular en Brasil?",
+    opts: ["Fútbol", "Béisbol", "Baloncesto", "Voleibol"],
+    a: 0
+  },
+  {
+    q: "¿Qué selva tropical se encuentra en Brasil?",
+    opts: ["Amazonas", "Congo", "Taiga", "Sabana"],
+    a: 0
+  },
+  {
+    q: "¿Qué famoso músico brasileño es considerado un maestro de la bossa nova?",
+    opts: ["João Gilberto", "Carlos Santana", "Rubén Blades", "Shakira"],
+    a: 0
+  },
+  {
+    q: "¿Qué animal es un símbolo de la selva amazónica?",
+    opts: ["Jaguar", "León", "Oso panda", "Canguro"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida típica brasileña se prepara con cachaça, lima y azúcar?",
+    opts: ["Caipiriña", "Margarita", "Mojito", "Piña colada"],
+    a: 0
+  },
+  {
+    q: "¿En qué año Brasil organizó los Juegos Olímpicos?",
+    opts: ["2016", "2008", "2020", "2012"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es la mayor selva tropical de Brasil?",
+        opts: ["Amazonas", "Mata Atlántica", "Pantanal", "Caatinga"],
+        a: 0
+      },
+      {
+        q: "¿Cuál es el baile más famoso de Brasil?",
+        opts: ["Samba", "Cumbia", "Merengue", "Tango"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Panamá",
+    flag: "🇵🇦",
+    desc: "Conocido por su canal y su biodiversidad.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Panamá?",
+        opts: ["Ciudad de Panamá", "Colón", "David", "Santiago"],
+        a: 0
+      },
+      {
+    q: "¿Qué famoso canal conecta el océano Atlántico con el Pacífico en Panamá?",
+    opts: ["Canal de Panamá", "Canal de Suez", "Canal de Kiel", "Canal de Corinto"],
+    a: 0
+  },
+  {
+    q: "¿Qué moneda se usa oficialmente en Panamá junto con el dólar estadounidense?",
+    opts: ["Balboa", "Peso", "Colón", "Quetzal"],
+    a: 0
+  },
+  {
+    q: "¿En qué año se inauguró el Canal de Panamá?",
+    opts: ["1914", "1900", "1925", "1935"],
+    a: 0
+  },
+  {
+    q: "¿Qué mar baña la costa caribeña de Panamá?",
+    opts: ["Mar Caribe", "Mar Mediterráneo", "Mar Rojo", "Mar del Norte"],
+    a: 0
+  },
+  {
+    q: "¿Qué cordillera atraviesa gran parte del país?",
+    opts: ["Cordillera Central", "Andes", "Pirineos", "Himalaya"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es la isla panameña famosa por sus playas y el turismo?",
+    opts: ["Bocas del Toro", "Galápagos", "Roatán", "Isla de Pascua"],
+    a: 0
+  },
+  {
+    q: "¿Qué país construyó primero el Canal de Panamá antes de que lo terminaran los estadounidenses?",
+    opts: ["Francia", "España", "Inglaterra", "Portugal"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es el plato típico panameño hecho con maíz y carne?",
+    opts: ["Tamal", "Arepa", "Empanada", "Sancocho"],
+    a: 0
+  },
+  {
+    q: "¿Qué ave es símbolo nacional de Panamá?",
+    opts: ["Águila harpía", "Quetzal", "Cóndor", "Colibrí"],
+    a: 0
+  },
+  {
+    q: "¿Qué presidente de EE. UU. firmó los tratados Torrijos-Carter para devolver el canal a Panamá?",
+    opts: ["Jimmy Carter", "Ronald Reagan", "John F. Kennedy", "Bill Clinton"],
+    a: 0
+  },
+  {
+    q: "¿Qué océano se encuentra al sur de Panamá?",
+    opts: ["Océano Pacífico", "Océano Atlántico", "Océano Índico", "Océano Ártico"],
+    a: 0
+  },
+      {
+        q: "¿Qué conecta el Canal de Panamá?",
+        opts: ["Océano Atlántico y Pacífico", "Mar Caribe y Mar Rojo", "Mar Mediterráneo y Atlántico", "Mar Báltico y Mar Negro"],
+        a: 0
+      },
+      {
+        q: "¿Qué moneda se usa en Panamá?",
+        opts: ["Balboa y dólar", "Peso", "Real", "Euro"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Guatemala",
+    flag: "🇬🇹",
+    desc: "Tierra del quetzal y la civilización maya.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Guatemala?",
+        opts: ["Ciudad de Guatemala", "Antigua", "Quetzaltenango", "Flores"],
+        a: 0
+      },
+      {
+    q: "¿Qué moneda se usa en Guatemala?",
+    opts: ["Quetzal", "Peso", "Dólar", "Colón"],
+    a: 0
+  },
+  {
+    q: "¿Qué ave es símbolo nacional de Guatemala?",
+    opts: ["Quetzal", "Águila", "Guacamayo", "Colibrí"],
+    a: 0
+  },
+  {
+    q: "¿Qué civilización antigua habitó el territorio de Guatemala?",
+    opts: ["Maya", "Inca", "Azteca", "Olmeca"],
+    a: 0
+  },
+  {
+    q: "¿Qué volcán está cerca de la ciudad de Antigua Guatemala?",
+    opts: ["Volcán de Agua", "Popocatépetl", "Cotopaxi", "Arenal"],
+    a: 0
+  },
+  {
+    q: "¿Qué lago guatemalteco es famoso por su belleza?",
+    opts: ["Lago de Atitlán", "Lago Titicaca", "Lago Nicaragua", "Lago Xolotlán"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es la bebida típica hecha de maíz morado en Guatemala?",
+    opts: ["Atol de elote", "Chicha morada", "Pozol", "Champús"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad guatemalteca fue capital en la época colonial?",
+    opts: ["Antigua Guatemala", "Cobán", "Totonicapán", "Flores"],
+    a: 0
+  },
+  {
+    q: "¿Qué instrumento musical es símbolo cultural de Guatemala?",
+    opts: ["Marimba", "Guitarra", "Tambor", "Flauta"],
+    a: 0
+  },
+  {
+    q: "¿Qué fiesta guatemalteca es famosa por sus coloridas alfombras de aserrín?",
+    opts: ["Semana Santa", "Navidad", "Día de Muertos", "Carnaval"],
+    a: 0
+  },
+  {
+    q: "¿En qué año firmó Guatemala los Acuerdos de Paz que terminaron con la guerra civil?",
+    opts: ["1996", "1985", "2000", "1978"],
+    a: 0
+  },
+  {
+    q: "¿Qué parque arqueológico de Guatemala es Patrimonio de la Humanidad?",
+    opts: ["Tikal", "Chichén Itzá", "Machu Picchu", "Copán"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es la moneda de Guatemala?",
+        opts: ["Quetzal", "Peso", "Dólar", "Lempira"],
+        a: 0
+      },
+      {
+        q: "¿Qué famosa ruina maya está en Guatemala?",
+        opts: ["Tikal", "Chichén Itzá", "Copán", "Uxmal"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Honduras",
+    flag: "🇭🇳",
+    desc: "País de ruinas mayas y riquezas naturales.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Honduras?",
+        opts: ["Tegucigalpa", "San Pedro Sula", "La Ceiba", "Choluteca"],
+        a: 0
+      },
+      {
+    q: "¿Qué moneda se usa en Honduras?",
+    opts: ["Lempira", "Quetzal", "Colón", "Peso"],
+    a: 0
+  },
+  {
+    q: "¿Qué mar baña la costa norte de Honduras?",
+    opts: ["Mar Caribe", "Océano Pacífico", "Mar Rojo", "Mar Mediterráneo"],
+    a: 0
+  },
+  {
+    q: "¿Qué antigua ciudad maya se encuentra en Honduras?",
+    opts: ["Copán", "Tikal", "Uxmal", "Palenque"],
+    a: 0
+  },
+  {
+    q: "¿Qué país limita al sur con Honduras?",
+    opts: ["Nicaragua", "Belice", "México", "Panamá"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es el plato típico hondureño hecho de tortillas, carne y frijoles?",
+    opts: ["Baleadas", "Tacos", "Pupusas", "Arepas"],
+    a: 0
+  },
+  {
+    q: "¿Qué isla hondureña es famosa por el buceo en el Caribe?",
+    opts: ["Roatán", "Galápagos", "Cozumel", "Isla de Pascua"],
+    a: 0
+  },
+  {
+    q: "¿Qué ave es símbolo nacional de Honduras?",
+    opts: ["Guacamaya roja", "Quetzal", "Águila harpía", "Colibrí"],
+    a: 0
+  },
+  {
+    q: "¿Qué cordillera atraviesa gran parte del territorio hondureño?",
+    opts: ["Montañas de la Sierra Madre", "Cordillera de los Andes", "Montañas Rocosas", "Cordillera Central"],
+    a: 0
+  },
+  {
+    q: "¿Qué héroe indígena se destacó en la resistencia contra los españoles en Honduras?",
+    opts: ["Lempira", "Atahualpa", "Cuauhtémoc", "Túpac Amaru"],
+    a: 0
+  },
+  {
+    q: "¿En qué año se independizó Honduras junto a Centroamérica?",
+    opts: ["1821", "1810", "1830", "1825"],
+    a: 0
+  },
+  {
+    q: "¿Qué golfo se encuentra en la costa sur de Honduras?",
+    opts: ["Golfo de Fonseca", "Golfo de México", "Golfo de Panamá", "Golfo de Honduras"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es la ruina maya más famosa de Honduras?",
+        opts: ["Copán", "Tikal", "Palenque", "Yaxchilán"],
+        a: 0
+      },
+      {
+        q: "¿Cuál es la moneda de Honduras?",
+        opts: ["Lempira", "Peso", "Quetzal", "Dólar"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "Chile",
+    flag: "🇨🇱",
+    desc: "País largo y angosto entre la cordillera y el Pacífico.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de Chile?",
+        opts: ["Santiago", "Valparaíso", "Concepción", "La Serena"],
+        a: 0
+      },
+      {
+    q: "¿Qué cordillera recorre Chile de norte a sur?",
+    opts: ["Andes", "Alpes", "Himalaya", "Rockies"],
+    a: 0
+  },
+  {
+    q: "¿Qué desierto famoso se encuentra en el norte de Chile?",
+    opts: ["Atacama", "Sahara", "Gobi", "Kalahari"],
+    a: 0
+  },
+  {
+    q: "¿Qué bebida tradicional chilena se prepara con hierba mate?",
+    opts: ["Tereré", "Chicha", "Mojito", "Pisco Sour"],
+    a: 0
+  },
+  {
+    q: "¿Qué isla chilena es famosa por sus moáis?",
+    opts: ["Isla de Pascua", "Isla Grande", "Isla Margarita", "Isla Cozumel"],
+    a: 0
+  },
+  {
+    q: "¿Qué poeta chileno ganó el Premio Nobel de Literatura?",
+    opts: ["Gabriela Mistral", "Pablo Neruda", "Octavio Paz", "Mario Vargas Llosa"],
+    a: 0
+  },
+  {
+    q: "¿Cuál es un plato típico chileno hecho con mariscos y pan?",
+    opts: ["Empanada de mariscos", "Ceviche", "Paella", "Tacos"],
+    a: 0
+  },
+  {
+    q: "¿Qué deporte es muy popular en Chile?",
+    opts: ["Fútbol", "Rugby", "Críquet", "Hockey"],
+    a: 0
+  },
+  {
+    q: "¿Qué lago chileno es conocido por sus paisajes y volcanes?",
+    opts: ["Lago Llanquihue", "Lago Titicaca", "Lago Xolotlán", "Lago Atitlán"],
+    a: 0
+  },
+  {
+    q: "¿Qué océano baña la costa oeste de Chile?",
+    opts: ["Océano Pacífico", "Océano Atlántico", "Océano Índico", "Océano Ártico"],
+    a: 0
+  },
+  {
+    q: "¿Qué valle chileno es famoso por su producción de vino?",
+    opts: ["Valle de Colchagua", "Valle de Napa", "Valle de Sonoma", "Valle de Casablanca"],
+    a: 0
+  },
+  {
+    q: "¿Qué fenómeno natural se puede observar en el norte de Chile en Atacama?",
+    opts: ["Estrellas y cielos despejados", "Aurora boreal", "Huracanes", "Tormentas de arena"],
+    a: 0
+  },
+      {
+        q: "¿Qué isla famosa pertenece a Chile?",
+        opts: ["Isla de Pascua", "Isla Galápagos", "Isla Margarita", "Isla Malvinas"],
+        a: 0
+      },
+      {
+        q: "¿Qué desierto se encuentra en el norte de Chile?",
+        opts: ["Desierto de Atacama", "Sahara", "Gobi", "Kalahari"],
+        a: 0
+      }
+    ]
+  },
+  {
+    name: "El Salvador",
+    flag: "🇸🇻",
+    desc: "El pulgarcito de América.",
+    questions: [
+      {
+        q: "¿Cuál es la capital de El Salvador?",
+        opts: ["San Salvador", "Santa Ana", "San Miguel", "La Libertad"],
+        a: 0
+      },
+      {
+    q: "¿Qué moneda se usa en El Salvador?",
+    opts: ["Dólar estadounidense", "Colón", "Peso", "Quetzal"],
+    a: 0
+  },
+  {
+    q: "¿Qué plato típico salvadoreño consiste en masa de maíz rellena de carne o frijoles?",
+    opts: ["Pupusa", "Taco", "Empanada", "Tamale"],
+    a: 0
+  },
+  {
+    q: "¿Qué volcán es uno de los más famosos de El Salvador?",
+    opts: ["Izalco", "Popocatépetl", "Cotopaxi", "Arenal"],
+    a: 0
+  },
+  {
+    q: "¿Qué océano baña la costa del país?",
+    opts: ["Océano Pacífico", "Océano Atlántico", "Mar Caribe", "Mar Mediterráneo"],
+    a: 0
+  },
+  {
+    q: "¿Qué ciudad es conocida como 'la capital industrial de El Salvador'?",
+    opts: ["Santa Ana", "San Salvador", "San Miguel", "La Libertad"],
+    a: 0
+  },
+  {
+    q: "¿Qué deporte es muy popular en El Salvador?",
+    opts: ["Fútbol", "Béisbol", "Baloncesto", "Rugby"],
+    a: 0
+  },
+  {
+    q: "¿Qué lago salvadoreño es el más grande del país?",
+    opts: ["Lago de Ilopango", "Lago Titicaca", "Lago Cocibolca", "Lago Xolotlán"],
+    a: 0
+  },
+  {
+    q: "¿Qué instrumento musical típico se utiliza en las fiestas salvadoreñas?",
+    opts: ["Marimba", "Guitarra eléctrica", "Batería", "Piano"],
+    a: 0
+  },
+  {
+    q: "¿Qué fiesta religiosa se celebra en honor a la Virgen de la Paz?",
+    opts: ["Fiesta de la Virgen de la Paz", "Semana Santa", "Día de la Independencia", "Carnaval"],
+    a: 0
+  },
+  {
+    q: "¿Qué civilización precolombina habitó el territorio de El Salvador?",
+    opts: ["Pipil", "Maya", "Azteca", "Inca"],
+    a: 0
+  },
+  {
+    q: "¿En qué año se independizó El Salvador de España?",
+    opts: ["1821", "1810", "1824", "1838"],
+    a: 0
+  },
+      {
+        q: "¿Cuál es la moneda de El Salvador?",
+        opts: ["Dólar estadounidense", "Peso", "Colón", "Quetzal"],
+        a: 0
+      },
+      {
+        q: "¿Qué comida típica es originaria de El Salvador?",
+        opts: ["Pupusa", "Arepa", "Taco", "Ceviche"],
+        a: 0
+      }
+    ]
+  }
+];
+
+// --- FUNCIONES Y LOGICA DEL JUEGO ---
+let usuario = { nombre: "", apellido: "" };
+function loginUser() {
+  const nombre = document.getElementById('nombreInput').value.trim();
+  const apellido = document.getElementById('apellidoInput').value.trim();
+  const errorDiv = document.getElementById('loginError');
+  if (!nombre || !apellido) {
+    errorDiv.textContent = "Por favor ingresa nombre y apellido.";
+    return;
+  }
+  usuario.nombre = nombre;
+  usuario.apellido = apellido;
+  errorDiv.textContent = "";
+  document.getElementById('loginScreen').style.display = "none";
+  document.getElementById('startMenu').style.display = "flex";
+  document.getElementById('menuContainer').style.display = "none";
+  document.getElementById('triviaPanel').style.display = "none";
+  document.querySelector('.start-welcome').innerHTML = `¡Hola <b>${usuario.nombre} ${usuario.apellido}</b>! Pon a prueba tus conocimientos sobre países del mundo.`;
+}
+window.onload = function() {
+  document.getElementById('startMenu').style.display = "none";
+  document.getElementById('menuContainer').style.display = "none";
+  document.getElementById('triviaPanel').style.display = "none";
+  document.getElementById('loginScreen').style.display = "block";
+}
+const menuContainer = document.getElementById('menuContainer');
+const menuDiv = document.getElementById('menu');
+const triviaPanel = document.getElementById('triviaPanel');
+const startMenuDiv = document.getElementById('startMenu');
+const scoreboardModal = document.getElementById('scoreboardModal');
+function showMenu() {
+  startMenuDiv.style.display = "none";
+  menuContainer.style.display = "block";
+  menuDiv.style.display = "grid";
+  triviaPanel.style.display = "none";
+  closeScoreboard();
+  renderCountryCards();
+}
+function volverInicio() {
+  menuContainer.style.display = "none";
+  startMenuDiv.style.display = "flex";
+  triviaPanel.style.display = "none";
+}
+function renderCountryCards() {
+  menuDiv.innerHTML = "";
+  countries.forEach((pais, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<span class="flag-img" style="font-size:48px;display:block;margin-bottom:12px;">${pais.flag}</span>
+      <div class="card-title">${pais.name}</div>
+      <div class="card-desc">${pais.desc}</div>`;
+    card.onclick = () => startTrivia(idx);
+    menuDiv.appendChild(card);
+  });
+}
+let triviaState = {};
+let timerInterval = null;
+function showScoreboard() {
+  alert("¡Puntaje y marcador próximamente!");
+}
+function closeScoreboard() {
+  scoreboardModal.style.display = "none";
+}
+function shuffle(arr) {
+  for(let i=arr.length-1; i>0; i--){
+    let j = Math.floor(Math.random()*(i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// --- FUNCION PARA MEZCLAR OPCIONES Y UBICAR LA CORRECTA EN LUGAR ALEATORIO ---
+function shuffleWithAnswer(opts, answerIdx) {
+  let indexes = opts.map((_,i)=>i);
+  for(let i = indexes.length - 1; i > 0; i--){
+    let j = Math.floor(Math.random() * (i + 1));
+    [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+  }
+  let optsRnd = indexes.map(i=>opts[i]);
+  let aRnd = indexes.indexOf(answerIdx);
+  return {optsRnd, aRnd};
+}
+
+function startTrivia(idx) {
+  triviaState = {
+    country: countries[idx],
+    qlist: shuffle([...countries[idx].questions]),
+    current: 0,
+    score: 0,
+    finished: false,
+    timer: 15,
+    practice: false
+  };
+  showTriviaQuestion();
+  menuContainer.style.display = "none";
+  triviaPanel.style.display = "block";
+  closeScoreboard();
+}
+function startPractice() {
+  let allQuestions = [];
+  countries.forEach(c => {
+    allQuestions = allQuestions.concat(c.questions.map(q=>({
+      ...q,
+      country: c.name,
+      flag: c.flag
+    })));
+  });
+  triviaState = {
+    country: { name: "Todos los países", flag: "🌐" },
+    qlist: shuffle(allQuestions),
+    current: 0,
+    score: 0,
+    finished: false,
+    timer: 15,
+    practice: true
+  };
+  showPracticeQuestion();
+  menuContainer.style.display = "none";
+  triviaPanel.style.display = "block";
+}
+
+// --- MODIFICADA: OPCION CORRECTA EN POSICION ALEATORIA ---
+function showPracticeQuestion() {
+  clearInterval(timerInterval);
+  const st = triviaState;
+  if (st.current >= st.qlist.length) {
+    triviaPanel.innerHTML = `<div class="trivia-section active">
+      <h2>¡Práctica completada!</h2>
+      <div style="font-size:1.2rem;margin:14px 0;">Tu puntaje: <b>${triviaState.score} / ${triviaState.qlist.length}</b></div>
+      <button class="restart-btn" onclick="startPractice()">Volver a practicar 🔄</button>
+      <button class="back-btn" onclick="backToMenu()">Volver al menú</button>
+    </div>`;
+    return;
+  }
+  const q = st.qlist[st.current];
+  let {optsRnd, aRnd} = shuffleWithAnswer(q.opts, q.a);
+  q._optsRnd = optsRnd;
+  q._aRnd = aRnd;
+  let html = `<div class="trivia-section active" id="triv-sec">
+    <div class="trivia-meta">
+      <span>${q.flag} ${q.country}</span>
+      <span class="score">Puntaje: ${st.score}</span>
+      <span class="timer" id="timer">Tiempo: 15s</span>
+    </div>
+    <div class="question-title">Pregunta ${st.current+1} de ${st.qlist.length}:</div>
+    <div>${q.q}</div>
+    <div class="options">`;
+  optsRnd.forEach((op, i) => {
+    html += `<button class="option-btn" onclick="selectPracticeOption(${i})">${op}</button>`;
+  });
+  html += `</div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <button class="back-btn" onclick="backToMenu()">Volver al menú</button>`;
+  triviaPanel.innerHTML = html;
+  st.timer = 15;
+  document.getElementById('timer').textContent = "Tiempo: 15s";
+  timerInterval = setInterval(() => {
+    st.timer--;
+    document.getElementById('timer').textContent = "Tiempo: " + st.timer + "s";
+    if (st.timer <= 0) {
+      clearInterval(timerInterval);
+      showPracticeFeedback(false,true);
+    }
+  }, 1000);
+}
+
+function selectPracticeOption(idx) {
+  clearInterval(timerInterval);
+  const st = triviaState;
+  const q = st.qlist[st.current];
+  const isCorrect = idx === q._aRnd;
+  if(isCorrect) st.score++;
+  showPracticeFeedback(isCorrect, false, idx);
+}
+function showPracticeFeedback(isCorrect, isTimeout, clickedIdx) {
+  const st = triviaState;
+  const q = st.qlist[st.current];
+  const optsBtns = Array.from(document.querySelectorAll('.option-btn'));
+  optsBtns.forEach((btn, i) => {
+    btn.disabled = true;
+    if(i === q._aRnd) btn.classList.add('correct');
+    else if(clickedIdx !== undefined && i === clickedIdx && !isCorrect) btn.classList.add('incorrect');
+  });
+  const fb = document.getElementById('feedback');
+  if(isTimeout) {
+    fb.innerHTML = "⏰ ¡Tiempo agotado! La respuesta correcta era: <b>" + q._optsRnd[q._aRnd] + "</b>";
+  } else if(isCorrect) {
+    fb.innerHTML = "✅ ¡Correcto!";
+  } else {
+    fb.innerHTML = "❌ Incorrecto. La respuesta correcta era: <b>" + q._optsRnd[q._aRnd] + "</b>";
+  }
+  setTimeout(()=> {
+    triviaState.current++;
+    showPracticeQuestion();
+  }, 1800);
+}
+
+// --- MODIFICADA: OPCION CORRECTA EN POSICION ALEATORIA ---
+function showTriviaQuestion() {
+  clearInterval(timerInterval);
+  const st = triviaState;
+  if (st.current >= st.qlist.length) {
+    showTriviaResult();
+    return;
+  }
+  const q = st.qlist[st.current];
+  let {optsRnd, aRnd} = shuffleWithAnswer(q.opts, q.a);
+  q._optsRnd = optsRnd;
+  q._aRnd = aRnd;
+  let html = `<div class="trivia-section active" id="triv-sec">
+    <div class="trivia-meta">
+      <span>${st.country.flag} ${st.country.name}</span>
+      <span class="score">Puntaje: ${st.score}</span>
+      <span class="timer" id="timer">Tiempo: 15s</span>
+    </div>
+    <div class="question-title">Pregunta ${st.current+1} de ${st.qlist.length}:</div>
+    <div>${q.q}</div>
+    <div class="options">`;
+  optsRnd.forEach((op, i) => {
+    html += `<button class="option-btn" onclick="selectOption(${i})">${op}</button>`;
+  });
+  html += `</div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <button class="back-btn" onclick="backToMenu()">Volver al menú</button>`;
+  triviaPanel.innerHTML = html;
+  st.timer = 15;
+  document.getElementById('timer').textContent = "Tiempo: 15s";
+  timerInterval = setInterval(() => {
+    st.timer--;
+    document.getElementById('timer').textContent = "Tiempo: " + st.timer + "s";
+    if (st.timer <= 0) {
+      clearInterval(timerInterval);
+      showFeedback(false,true);
+    }
+  }, 1000);
+}
+function selectOption(idx) {
+  clearInterval(timerInterval);
+  const st = triviaState;
+  const q = st.qlist[st.current];
+  const isCorrect = idx === q._aRnd;
+  if(isCorrect) st.score++;
+  showFeedback(isCorrect, false, idx);
+}
+function showFeedback(isCorrect, isTimeout, clickedIdx) {
+  const st = triviaState;
+  const q = st.qlist[st.current];
+  const optsBtns = Array.from(document.querySelectorAll('.option-btn'));
+  optsBtns.forEach((btn, i) => {
+    btn.disabled = true;
+    if(i === q._aRnd) btn.classList.add('correct');
+    else if(clickedIdx !== undefined && i === clickedIdx && !isCorrect) btn.classList.add('incorrect');
+  });
+  const fb = document.getElementById('feedback');
+  if(isTimeout) {
+    fb.innerHTML = "⏰ ¡Tiempo agotado! La respuesta correcta era: <b>" + q._optsRnd[q._aRnd] + "</b>";
+  } else if(isCorrect) {
+    fb.innerHTML = "✅ ¡Correcto!";
+  } else {
+    fb.innerHTML = "❌ Incorrecto. La respuesta correcta era: <b>" + q._optsRnd[q._aRnd] + "</b>";
+  }
+  setTimeout(()=> {
+    triviaState.current++;
+    showTriviaQuestion();
+  }, 1800);
+}
+function showTriviaResult() {
+  triviaPanel.innerHTML = `<div class="trivia-section active">
+    <h2>¡Trivia completada!</h2>
+    <div style="font-size:1.2rem;margin:14px 0;">Tu puntaje: <b>${triviaState.score} / ${triviaState.qlist.length}</b></div>
+    <button class="restart-btn" onclick="startTrivia(countries.findIndex(c=>c.name==='${triviaState.country.name}'))">Volver a jugar ${triviaState.country.flag}</button>
+    <button class="back-btn" onclick="backToMenu()">Volver al menú</button>
+  </div>`;
+}
+function backToMenu() {
+  clearInterval(timerInterval);
+  triviaPanel.style.display = "none";
+  menuContainer.style.display = "block";
+  menuDiv.style.display = "grid";
+}
+  </script>
+</body>
+</html>
